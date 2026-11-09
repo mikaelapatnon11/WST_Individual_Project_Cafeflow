@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\CoffeeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Models\Coffee;
