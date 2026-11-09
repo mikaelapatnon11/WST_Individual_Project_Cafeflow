@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Models\Coffee;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -16,3 +17,7 @@ Route::get('/ping', fn () => (new class {
         return $this->ok('API is working');
     }
 })->run());
+
+Route::get('/products', function () {
+    return Coffee::all();
+});
