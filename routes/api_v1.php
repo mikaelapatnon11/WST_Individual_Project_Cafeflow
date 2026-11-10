@@ -18,5 +18,5 @@ Route::middleware('auth:api')->group(function () {
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
 
-    Route::apiResource('coffees', CoffeeController::class)->only(['index']);
+    Route::apiResource('coffees', CoffeeController::class)->only(['index', 'show']);
 });

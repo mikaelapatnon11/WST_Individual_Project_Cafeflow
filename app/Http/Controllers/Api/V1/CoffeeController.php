@@ -4,47 +4,26 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Coffee;
+use App\Http\Resources\V1\CoffeeResource;
 
 class CoffeeController extends Controller
 {
     /**
      * GET /api/v1/coffees
-     * Returns every coffee (pagination and filters come in later steps).
+     * Returns a paginated list (15 per page). Each coffee is transformed by CoffeeResource.
      */
     public function index()
     {
-        return Coffee::all();
+        return CoffeeResource::collection(Coffee::paginate(15));
     }
 
     /**
-     * Store a newly created resource in storage.
+     * GET /api/v1/coffees/{coffee}
+     * Returns one coffee. Laravel loads it from the URL (route model binding)
+     * and answers 404 by itself when it does not exist.
      */
-    public function store(Request $request)
+    public function show(Coffee $coffee)
     {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return new CoffeeResource($coffee);
     }
 }
