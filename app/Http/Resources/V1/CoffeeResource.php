@@ -4,7 +4,6 @@ namespace App\Http\Resources\V1;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Http\Resources\V1\UserResource;
 
 /**
  * Transforms a Coffee model into the JSON structure our API returns.
@@ -22,38 +21,40 @@ class CoffeeResource extends JsonResource
             'id' => $this->id,
 
             // The coffee's own fields, renamed to camelCase for the client
-            // The coffee's own fields, renamed to camelCase for the client
-'attributes' => [
-    'coffee' => $this->coffee,
+            'attributes' => [
+                'coffee' => $this->coffee,
 
-    // Shown on the detail page only; hidden on the list endpoints
-    'description' => $this->when(
-        ! $request->routeIs(['coffees.index', 'users.coffees.index']),
-        $this->description
-    ),
+                // Shown on the detail page only; hidden on the list endpoints
+                'description' => $this->when(
+                    ! $request->routeIs(['coffees.index', 'authors.coffees.index']),
+                    $this->description
+                ),
 
-    // The author object, present only when requested with ?include=author
-'includes' => new UserResource($this->whenLoaded('author')),
+                'status' => $this->status,
+                'createdAt' => $this->created_at,
+                'updatedAt' => $this->updated_at,
+            ],
 
-    'status' => $this->status,
-    'createdAt' => $this->created_at,
-    'updatedAt' => $this->updated_at,
-],
+            // Related objects: for now only the id of the author
+            'relationships' => [
+                'author' => [
+                    'data' => [
+                        'type' => 'user',
+                        'id' => $this->user_id,
+                    ],
+                    // Link to the author's own endpoint
+                    'links' => [
+                        'self' => route('authors.show', ['author' => $this->user_id]),
+                    ],
+                ],
+            ],
 
+            // The author object, present only when requested with ?include=author
+            'includes' => new UserResource($this->whenLoaded('author')),
 
-
-// Related objects: for now only the id of the author
-        'relationships' => [
-             'author' => [
-                'data' => [
-                'type' => 'user',
-                'id' => $this->user_id,
-                   ],
-                 // Link to the author's own endpoint
-                 'links' => [
-                   'self' => route('authors.show', ['author' => $this->user_id]),
-                 ],
-              ],
+            // Link to this coffee
+            'links' => [
+                'self' => route('coffees.show', ['coffee' => $this->id]),
             ],
         ];
     }

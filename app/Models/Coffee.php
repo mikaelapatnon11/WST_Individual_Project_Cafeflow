@@ -3,37 +3,36 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Http\Filters\V1\QueryFilter;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
- * A coffee product available in the coffee shop.
+ * A coffee that belongs to a user (its author).
+ * Fillable lists the columns that may be mass assigned with Coffee::create([...]).
  */
+#[Fillable(['coffee', 'description', 'status', 'user_id'])]
 class Coffee extends Model
 {
+    // Gives the model access to factories (used by seeders and tests).
     use HasFactory;
 
-    protected $fillable = [
-        'coffee',
-        'description',
-        'status',
-        'user_id',
-    ];
-
     /**
- * The user who created the coffee. Each coffee belongs to one user,
- * found through the user_id column.
- */
+     * The user who wrote the coffee. Each coffee belongs to one user,
+     * found through the user_id column.
+     */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
     /**
-     * Get the user who owns the coffee.
+     * Query scope: Coffee::filter($filters) applies the filters sent in the URL.
      */
-    public function user()
+    public function scopeFilter(Builder $builder, QueryFilter $filters): Builder
     {
-        return $this->belongsTo(User::class);
+        return $filters->apply($builder);
     }
 }
