@@ -27,8 +27,11 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
-    })
+    // API requests should not redirect to a login page
+    $middleware->redirectGuestsTo(function (Request $request) {
+        return null;
+    });
+})
     ->withExceptions(function (Exceptions $exceptions): void {
         // Always answer with JSON for URLs that start with api/
         $exceptions->shouldRenderJsonWhen(

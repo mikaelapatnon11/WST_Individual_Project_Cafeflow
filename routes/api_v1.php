@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CoffeeController;
 use App\Http\Controllers\Api\V1\AuthorsController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\V1\UserCoffeesController;
 
 // Public routes: no token needed
 Route::prefix('auth')->group(function () {
@@ -25,4 +26,8 @@ Route::middleware('auth:api')->group(function () {
 
     // Authors are read only: list and show
     Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
+
+    // Coffees of one user: GET /users/{user}/coffees
+    Route::apiResource('users.coffees', UserCoffeesController::class)
+    ->only(['index']);
 });
