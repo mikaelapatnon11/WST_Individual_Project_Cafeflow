@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Models\Coffee;
 use App\Http\Resources\V1\CoffeeResource;
 use App\Http\Filters\V1\CoffeeFilter;
+use Illuminate\Database\Eloquent\Builder;
 
 class CoffeeController extends APIController
 {
@@ -32,4 +33,9 @@ class CoffeeController extends APIController
     {
         return new CoffeeResource($coffee);
     }
+
+    public function scopeFilter(Builder $builder,CoffeeFilter $filters): Builder 
+    {
+        return $filters->apply($builder);
+    }   
 }

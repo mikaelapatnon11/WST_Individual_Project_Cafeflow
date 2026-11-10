@@ -7,15 +7,11 @@ use App\Http\Resources\V1\CoffeeResource;
 use App\Models\Coffee;
 use App\Models\User;
 
-/**
- * Coffees that belong to one user: /api/v1/users/{user}/coffees
- */
 class UserCoffeesController extends APIController
 {
     /**
      * GET /api/v1/users/{user}/coffees
-     *
-     * Lists only this user's coffees. All CoffeeFilter parameters work here too.
+     * Lists only this user's coffees.
      */
     public function index(User $user, CoffeeFilter $filters)
     {

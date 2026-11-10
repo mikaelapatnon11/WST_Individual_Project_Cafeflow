@@ -11,6 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Coffee;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -53,7 +54,7 @@ class User extends Authenticatable implements JWTSubject
  * The coffees created by this user (one user has many coffees).
  */
     public function coffees(): HasMany
-    {
-        return $this->hasMany(Coffee::class);
-    }
+{
+    return $this->hasMany(Coffee::class, 'user_id');
+}
 }

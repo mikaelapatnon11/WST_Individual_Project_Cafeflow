@@ -6,6 +6,12 @@ use App\Http\Controllers\Api\V1\AuthorsController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\UserCoffeesController;
 
+// Coffee records belonging to a user
+Route::apiResource(
+    'users.coffees',
+    UserCoffeesController::class
+)->only(['index']);
+
 // Public routes: no token needed
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
@@ -30,4 +36,6 @@ Route::middleware('auth:api')->group(function () {
     // Coffees of one user: GET /users/{user}/coffees
     Route::apiResource('users.coffees', UserCoffeesController::class)
     ->only(['index']);
+
+    
 });
