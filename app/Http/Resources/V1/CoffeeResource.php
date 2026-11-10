@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\V1\UserResource;
 
 /**
  * Transforms a Coffee model into the JSON structure our API returns.
@@ -31,10 +32,15 @@ class CoffeeResource extends JsonResource
         $this->description
     ),
 
+    // The author object, present only when requested with ?include=author
+'includes' => new UserResource($this->whenLoaded('author')),
+
     'status' => $this->status,
     'createdAt' => $this->created_at,
     'updatedAt' => $this->updated_at,
 ],
+
+
 
 // Related objects: for now only the id of the author
         'relationships' => [

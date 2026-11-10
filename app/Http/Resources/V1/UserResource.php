@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\V1\CoffeeResource;
 
 /**
  * Transforms a User model into the JSON structure our API returns.
@@ -29,6 +30,9 @@ class UserResource extends JsonResource
             'links' => [
                 'self' => route('authors.show', ['author' => $this->id]),
             ],
+
+            // The coffees array, present only when requested with ?include=coffees
+'includes' => CoffeeResource::collection($this->whenLoaded('coffees')),
         ];
     }
 }
