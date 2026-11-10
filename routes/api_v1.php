@@ -2,21 +2,27 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CoffeeController;
+use App\Http\Controllers\Api\V1\AuthorsController;
 use Illuminate\Support\Facades\Route;
 
-// Public: no token needed
+// Public routes: no token needed
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('login', [AuthController::class, 'login']);
 });
 
-// Protected routes: the auth:api middleware rejects requests without a valid token (401)
+// Protected routes
 Route::middleware('auth:api')->group(function () {
+
     Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
 
+    // GET /coffees (list) and GET /coffees/{coffee} (one coffee)
     Route::apiResource('coffees', CoffeeController::class)->only(['index', 'show']);
+
+    // Authors are read only: list and show
+    Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
 });

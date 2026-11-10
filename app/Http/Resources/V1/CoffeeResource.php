@@ -21,27 +21,33 @@ class CoffeeResource extends JsonResource
             'id' => $this->id,
 
             // The coffee's own fields, renamed to camelCase for the client
-            'attributes' => [
-                'coffee' => $this->coffee,
-                'description' => $this->description,
-                'status' => $this->status,
-                'createdAt' => $this->created_at,
-                'updatedAt' => $this->updated_at,
-            ],
+            // The coffee's own fields, renamed to camelCase for the client
+'attributes' => [
+    'coffee' => $this->coffee,
 
-            // Related objects: for now only the id of the author
-            'relationships' => [
-                'author' => [
-                    'data' => [
-                        'type' => 'user',
-                        'id' => $this->user_id,
-                    ],
-                ],
-            ],
+    // Shown on the detail page only; hidden on the list endpoints
+    'description' => $this->when(
+        ! $request->routeIs(['coffees.index', 'users.coffees.index']),
+        $this->description
+    ),
 
-            // Link to this coffee
-            'links' => [
-                'self' => route('coffees.show', ['coffee' => $this->id]),
+    'status' => $this->status,
+    'createdAt' => $this->created_at,
+    'updatedAt' => $this->updated_at,
+],
+
+// Related objects: for now only the id of the author
+        'relationships' => [
+             'author' => [
+                'data' => [
+                'type' => 'user',
+                'id' => $this->user_id,
+                   ],
+                 // Link to the author's own endpoint
+                 'links' => [
+                   'self' => route('authors.show', ['author' => $this->user_id]),
+                 ],
+              ],
             ],
         ];
     }
