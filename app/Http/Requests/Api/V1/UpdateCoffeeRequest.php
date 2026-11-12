@@ -31,14 +31,13 @@ public function rules(): array
         'data.relationships.user.data.id' => 'prohibited',
     ];
 
-    // Only managers with the broad ability can change the author
-    if ($this->user()->tokenCan(Abilities::UpdateCoffee)) {
+    // Only managers can change the author
+    if ($this->user() && $this->user()->is_manager) {
         $rules['data.relationships.user.data.id'] =
             'sometimes|integer|exists:users,id';
     }
 
     return $rules;
 }
-
 
 }

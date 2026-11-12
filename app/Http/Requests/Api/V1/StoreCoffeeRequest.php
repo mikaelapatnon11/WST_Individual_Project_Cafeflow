@@ -4,54 +4,51 @@ namespace App\Http\Requests\Api\V1;
 
 use App\Permissions\V1\Abilities;
 
-
 class StoreCoffeeRequest extends BaseCoffeeRequest
 {
-    public function rules(): array
-{
-    $userIdAttr = 'data.relationships.user.data.id';
-
-    $user = $this->user();
-
-    $userRule = 'required|integer|exists:users,id';
-
-    $rules = [
-        'data' => 'required|array',
-        'data.attributes' => 'required|array',
-        'data.attributes.coffee' => 'required|string',
-        'data.attributes.description' => 'required|string',
-        'data.attributes.status' => 'required|string|in:A,C,H,X',
-
-        // Default: the author must be the logged-in user
-        $userIdAttr => $userRule . '|size:' . $user->id,
-    ];
-
-    // Only managers with the broad ability can create for another user
-    if ($user->tokenCan(Abilities::CreateCoffee)) {
-        $rules[$userIdAttr] = $userRule;
+    public function authorize(): bool
+    {
+        return true;
     }
 
-    return $rules;
-}
+    public function rules(): array
+    {
+        // Where the author ID comes from
+        $userIdAttr = $this->routeIs('coffee.store')
+            ? 'data.relationships.user.data.id'
+            : 'user';
 
-protected function prepareForValidation(): void
-{
-    $user = $this->route('user');
+        $user = $this->user();
 
-    $userId = is_object($user) ? $user->id : $user;
+        $userRule = 'required|integer|exists:users,id';
 
-    $data = $this->input('data', []);
+        $rules = [
+            'data' => 'required|array',
+            'data.attributes' => 'required|array',
+            'data.attributes.coffee' => 'required|string',
+            'data.attributes.description' => 'required|string',
+            'data.attributes.status' => 'required|string|in:A,C,H,X',
 
-    $relationships = $data['relationships'] ?? [];
+            // Default: author must be the logged-in user
+            $userIdAttr => $user
+                ? $userRule . '|size:' . $user->id
+                : $userRule,
+        ];
 
-    $relationships['user']['data']['id'] = $userId;
+        // Managers may create coffee records for other users
+        if ($user?->isManager) {
+            $rules[$userIdAttr] = $userRule;
+        }
 
-    $data['relationships'] = $relationships;
+        return $rules;
+    }
 
-    $this->merge([
-        'data' => $data,
-    ]);
-}
-
-    
+    protected function prepareForValidation(): void
+    {
+        if ($this->routeIs('users.coffees.store')) {
+            $this->merge([
+                'user' => $this->route('user')->getKey(),
+            ]);
+        }
+    }
 }
