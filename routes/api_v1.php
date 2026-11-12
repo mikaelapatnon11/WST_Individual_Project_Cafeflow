@@ -28,14 +28,15 @@ Route::middleware('auth:api')->group(function () {
     });
 
     // GET /coffees (list) and GET /coffees/{coffee} (one coffee)
-    Route::apiResource('coffees', CoffeeController::class)->only(['index', 'show']);
+    Route::apiResource('coffee', CoffeeController::class)
+    ->only(['index', 'show', 'store']);
 
     // Authors are read only: list and show
     Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
 
     // Coffees of one user: GET /users/{user}/coffees
     Route::apiResource('users.coffees', UserCoffeesController::class)
-    ->only(['index']);
+    ->only(['index', 'store']);
 
     
 });

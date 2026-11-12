@@ -5,37 +5,29 @@ namespace App\Http\Controllers\Api\V1;
 use App\Models\Coffee;
 use App\Http\Resources\V1\CoffeeResource;
 use App\Http\Filters\V1\CoffeeFilter;
-use Illuminate\Database\Eloquent\Builder;
+use App\Http\Requests\Api\V1\StoreCoffeeRequest;
 
 class CoffeeController extends APIController
 {
-    /**
-     * GET /api/v1/coffees
-     *
-     * Returns a paginated list (15 per page).
-     * Each coffee is transformed by CoffeeResource.
-     */
+    // GET /api/v1/coffee
     public function index(CoffeeFilter $filters)
     {
-        // Apply the filters from the URL (?status=A, ?coffee=*, 
-        // ?include=author ...)
         return CoffeeResource::collection(
             Coffee::filter($filters)->paginate()
         );
     }
 
-    /**
-     * GET /api/v1/coffees/{coffee}
-     *
-     * Returns one coffee.
-     */
+    // GET /api/v1/coffee/{coffee}
     public function show(Coffee $coffee)
     {
         return new CoffeeResource($coffee);
     }
 
-    public function scopeFilter(Builder $builder,CoffeeFilter $filters): Builder 
+    // POST /api/v1/coffee
+    public function store(StoreCoffeeRequest $request)
     {
-        return $filters->apply($builder);
-    }   
+        return new CoffeeResource(
+            Coffee::create($request->mappedAttributes())
+        );
+    }
 }

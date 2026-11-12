@@ -54,7 +54,7 @@ class CoffeeResource extends JsonResource
 
             // Link to this coffee
             'links' => [
-                'self' => route('coffees.show', ['coffee' => $this->id]),
+                'self' => route('coffee.show', $this->id)
             ],
         ];
     }
