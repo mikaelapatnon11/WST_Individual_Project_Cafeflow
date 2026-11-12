@@ -26,26 +26,46 @@ class CoffeeController extends APIController
     }
 
     // POST /api/v1/coffee
-    public function store(StoreCoffeeRequest $request)
-    {
+   public function store(StoreCoffeeRequest $request)
+{
+    if ($this->isAble('store', Coffee::class)) {
         return new CoffeeResource(
             Coffee::create($request->mappedAttributes())
         );
     }
 
+    return $this->notAuthorized(
+        'You are not authorized to create that resource.'
+    );
+}
+
     public function destroy(Coffee $coffee)
-    {
-         $coffee->delete();
+{
+    if ($this->isAble('delete', $coffee)) {
+        $coffee->delete();
 
         return $this->ok('Coffee successfully deleted');
     }
 
-    public function replace(ReplaceCoffeeRequest $request, Coffee $coffee)
-    {
+    return $this->notAuthorized(
+        'You are not authorized to delete that resource.'
+    );
+}
+
+    public function replace(
+    ReplaceCoffeeRequest $request,
+    Coffee $coffee
+) {
+    if ($this->isAble('replace', $coffee)) {
         $coffee->update($request->mappedAttributes());
 
         return new CoffeeResource($coffee);
     }
+
+    return $this->notAuthorized(
+        'You are not authorized to replace that resource.'
+    );
+}
 
 
     /**

@@ -16,7 +16,7 @@ class APIController extends Controller
      */
     public function include(string $relationship): bool
     {
-        $param = request()->get('include');
+        $param = request()->input('include');
 
         if (!isset($param)) {
             return false;
