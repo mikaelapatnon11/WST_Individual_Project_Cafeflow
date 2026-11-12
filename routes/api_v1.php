@@ -36,16 +36,17 @@ Route::middleware('auth:api')->group(function () {
 
     // Coffees of one user: GET /users/{user}/coffees
     Route::apiResource('users.coffees', UserCoffeesController::class)
-    ->only(['index', 'store']);
+    ->only(['index', 'store', 'destroy'])
+    ->scoped();
 
-    Route::put('coffee/{coffee}', [
-    CoffeeController::class,
-    'replace'
-    ]);
+    Route::put(
+    'users/{user}/coffees/{coffee}',
+    [UserCoffeesController::class, 'replace']
+)->scopeBindings();
 
-    Route::patch('coffee/{coffee}', [
-    CoffeeController::class,
-    'update'
-    ]);
+Route::patch(
+    'users/{user}/coffees/{coffee}',
+    [UserCoffeesController::class, 'update']
+)->scopeBindings();
     
 });

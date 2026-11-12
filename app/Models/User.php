@@ -59,10 +59,10 @@ class User extends Authenticatable implements JWTSubject
     /**
  * The coffees created by this user (one user has many coffees).
  */
-    public function coffees(): HasMany
-{
-    return $this->hasMany(Coffee::class, 'user_id');
-}
+   public function coffees(): HasMany
+    {
+         return $this->hasMany(Coffee::class);
+    }
 
 public function scopeFilter(
     Builder $builder,

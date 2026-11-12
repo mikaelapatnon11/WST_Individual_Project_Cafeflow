@@ -29,5 +29,29 @@ class StoreCoffeeRequest extends BaseCoffeeRequest
         }
 
         return $rules;
+
+
+        
     }
+
+protected function prepareForValidation(): void
+{
+    $user = $this->route('user');
+
+    $userId = is_object($user) ? $user->id : $user;
+
+    $data = $this->input('data', []);
+
+    $relationships = $data['relationships'] ?? [];
+
+    $relationships['user']['data']['id'] = $userId;
+
+    $data['relationships'] = $relationships;
+
+    $this->merge([
+        'data' => $data,
+    ]);
+}
+
+    
 }
