@@ -1,18 +1,14 @@
+
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CoffeeController;
 use App\Http\Controllers\Api\V1\AuthorsController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\UserCoffeesController;
+use App\Http\Controllers\Api\V1\UserController;
 
-// Coffee records belonging to a user
-Route::apiResource(
-    'users.coffees',
-    UserCoffeesController::class
-)->only(['index']);
-
-// Public routes: no token needed
+// Public routes
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('login', [AuthController::class, 'login']);
@@ -21,32 +17,43 @@ Route::prefix('auth')->group(function () {
 // Protected routes
 Route::middleware('auth:api')->group(function () {
 
+    // Authentication
     Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
 
-    // GET /coffees (list) and GET /coffees/{coffee} (one coffee)
+    // Coffee management
     Route::apiResource('coffee', CoffeeController::class)
-    ->only(['index', 'show', 'store', 'destroy']);
+        ->only(['index', 'show', 'store', 'destroy']);
 
-    // Authors are read only: list and show
-    Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
+    // Authors (read only)
+    Route::apiResource('authors', AuthorsController::class)
+        ->only(['index', 'show']);
 
-    // Coffees of one user: GET /users/{user}/coffees
+    // User's coffees
     Route::apiResource('users.coffees', UserCoffeesController::class)
-    ->only(['index', 'store', 'destroy'])
-    ->scoped();
+        ->only(['index', 'store', 'destroy'])
+        ->scoped();
 
     Route::put(
-    'users/{user}/coffees/{coffee}',
-    [UserCoffeesController::class, 'replace']
-)->scopeBindings();
+        'users/{user}/coffees/{coffee}',
+        [UserCoffeesController::class, 'replace']
+    )->scopeBindings();
 
-Route::patch(
-    'users/{user}/coffees/{coffee}',
-    [UserCoffeesController::class, 'update']
-)->scopeBindings();
-    
+    Route::patch(
+        'users/{user}/coffees/{coffee}',
+        [UserCoffeesController::class, 'update']
+    )->scopeBindings();
+
+    // User management
+    Route::apiResource('users', UserController::class)
+        ->only(['index', 'store', 'show', 'destroy']);
+
+    Route::put('users/{user}', [UserController::class, 'replace'])
+        ->name('users.replace');
+
+    Route::patch('users/{user}', [UserController::class, 'update'])
+        ->name('users.update');
 });
