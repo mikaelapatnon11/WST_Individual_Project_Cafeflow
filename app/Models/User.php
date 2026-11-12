@@ -15,6 +15,7 @@ use App\Models\Coffee;
 use Illuminate\Database\Eloquent\Builder;
 use App\Http\Filters\V1\AuthorFilter;
 use App\Permissions\V1\Abilities;
+use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -74,16 +75,21 @@ public function scopeFilter(
 /**
  * Check whether the current JWT contains a specific ability.
  */
+
 public function tokenCan(string $ability): bool
 {
     try {
-        $abilities = auth('api')->payload()->get('abilities') ?? [];
+        $abilities = JWTAuth::parseToken()
+            ->getPayload()
+            ->get('abilities') ?? [];
+
+        return in_array($ability, $abilities, true);
+
     } catch (\Throwable $e) {
         return false;
     }
-
-    return in_array($ability, $abilities, true);
 }
+
 
 
 }
