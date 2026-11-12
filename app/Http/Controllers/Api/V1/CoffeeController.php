@@ -30,4 +30,11 @@ class CoffeeController extends APIController
             Coffee::create($request->mappedAttributes())
         );
     }
+
+    public function destroy(Coffee $coffee)
+    {
+         $coffee->delete();
+
+        return $this->ok('Coffee successfully deleted');
+}
 }

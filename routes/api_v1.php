@@ -29,7 +29,7 @@ Route::middleware('auth:api')->group(function () {
 
     // GET /coffees (list) and GET /coffees/{coffee} (one coffee)
     Route::apiResource('coffee', CoffeeController::class)
-    ->only(['index', 'show', 'store']);
+    ->only(['index', 'show', 'store', 'destroy']);
 
     // Authors are read only: list and show
     Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
