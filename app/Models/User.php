@@ -12,6 +12,8 @@ use Illuminate\Notifications\Notifiable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Coffee;
+use Illuminate\Database\Eloquent\Builder;
+use App\Http\Filters\V1\AuthorFilter;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -56,5 +58,12 @@ class User extends Authenticatable implements JWTSubject
     public function coffees(): HasMany
 {
     return $this->hasMany(Coffee::class, 'user_id');
+}
+
+public function scopeFilter(
+    Builder $builder,
+    AuthorFilter $filters
+): Builder {
+    return $filters->apply($builder);
 }
 }

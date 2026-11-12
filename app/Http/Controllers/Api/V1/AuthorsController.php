@@ -2,39 +2,28 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Api\V1\APIController;
 use App\Http\Resources\V1\UserResource;
+use App\Http\Filters\V1\AuthorFilter;
 use App\Models\User;
 
-/**
- * Read-only view of the users who have written coffees (the "authors").
- */
 class AuthorsController extends APIController
 {
-    /**
-     * GET /api/v1/authors
-     */
-    public function index()
+    public function index(AuthorFilter $filters)
     {
-        // ?include=coffees: load each author's coffees in one extra query
-        if ($this->include('coffees')) {
-            return UserResource::collection(
-                User::has('coffees')->with('coffees')->paginate()
-            );
-        }
-
         return UserResource::collection(
-            User::has('coffees')->paginate()
+            User::has('coffees')
+                ->filter($filters)
+                ->paginate(15)
         );
     }
 
-    /**
-     * GET /api/v1/authors/{author}
-     */
     public function show(User $author)
     {
-        // ?include=coffees: load this author's coffees
-        if ($this->include('coffees')) {
-            return new UserResource($author->load('coffees'));
+        if (request()->has('include')) {
+            if (str_contains(request()->query('include'), 'coffees')) {
+                $author->load('coffees');
+            }
         }
 
         return new UserResource($author);
