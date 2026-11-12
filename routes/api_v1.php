@@ -38,5 +38,11 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('users.coffees', UserCoffeesController::class)
     ->only(['index', 'store']);
 
+    Route::put('coffee/{coffee}', [
+    CoffeeController::class,
+    'replace'
+    ]);
+    
+
     
 });
