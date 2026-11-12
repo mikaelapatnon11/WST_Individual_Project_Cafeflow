@@ -28,11 +28,37 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('coffee', CoffeeController::class)
         ->only(['index', 'show', 'store', 'destroy']);
 
+    // Replace coffee (PUT)
+Route::put(
+    'coffee/{coffee}',
+    [CoffeeController::class, 'replace']
+)->name('coffee.replace');
+
+// Update coffee (PATCH)
+Route::patch(
+    'coffee/{coffee}',
+    [CoffeeController::class, 'update']
+)->name('coffee.update');
+
     // Authors (read only)
     Route::apiResource('authors', AuthorsController::class)
         ->only(['index', 'show']);
 
-    // User's coffees
+    // User management
+    Route::apiResource('users', UserController::class)
+        ->except(['update']);
+
+    Route::put(
+        'users/{user}',
+        [UserController::class, 'replace']
+    )->name('users.replace');
+
+    Route::patch(
+        'users/{user}',
+        [UserController::class, 'update']
+    )->name('users.update');
+
+    // Coffees belonging to one user
     Route::apiResource('users.coffees', UserCoffeesController::class)
         ->only(['index', 'store', 'destroy'])
         ->scoped();
@@ -46,14 +72,4 @@ Route::middleware('auth:api')->group(function () {
         'users/{user}/coffees/{coffee}',
         [UserCoffeesController::class, 'update']
     )->scopeBindings();
-
-    // User management
-    Route::apiResource('users', UserController::class)
-        ->only(['index', 'store', 'show', 'destroy']);
-
-    Route::put('users/{user}', [UserController::class, 'replace'])
-        ->name('users.replace');
-
-    Route::patch('users/{user}', [UserController::class, 'update'])
-        ->name('users.update');
 });

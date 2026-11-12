@@ -19,22 +19,26 @@ class UpdateCoffeeRequest extends BaseCoffeeRequest
      * "sometimes" means validate only when the field is sent.
      */
     
-    public function rules(): array
-    {
-        $rules = [
-         'data.attributes.coffee' => 'sometimes|string',
-         'data.attributes.description' => 'sometimes|string',
-         'data.attributes.status' => 'sometimes|string|in:A,C,H,X',
-         'data.relationships.user.data.id' => 'sometimes|integer|exists:users,id',
-     ];
+    
+public function rules(): array
+{
+    $rules = [
+        'data.attributes.coffee' => 'sometimes|string',
+        'data.attributes.description' => 'sometimes|string',
+        'data.attributes.status' => 'sometimes|string|in:A,C,H,X',
 
-         // Regular users who can only update their own coffee
-     // cannot change the coffee's owner.
-             if ($this->user()->tokenCan(Abilities::UpdateOwnCoffee)) {
-              $rules['data.relationships.user.data.id'] = 'prohibited';
+        // Default: nobody may change the author
+        'data.relationships.user.data.id' => 'prohibited',
+    ];
+
+    // Only managers with the broad ability can change the author
+    if ($this->user()->tokenCan(Abilities::UpdateCoffee)) {
+        $rules['data.relationships.user.data.id'] =
+            'sometimes|integer|exists:users,id';
     }
 
-            return $rules;
+    return $rules;
 }
+
 
 }
