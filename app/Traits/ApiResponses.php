@@ -36,16 +36,49 @@ trait ApiResponses
      * Error response with a single message (for example "Invalid credentials").
      * Step 25 extends this method so it can also return a list of errors.
      */
-    protected function error(string $message, int $statusCode): JsonResponse
-    {
+    
+/**
+ * Error response.
+ * Accepts either:
+ * - a plain message string
+ * - a list of error objects
+ */
+protected function error(string|array $errors = [], ?int $statusCode = null): JsonResponse
+{
+    // A single message
+    if (is_string($errors)) {
         return response()->json([
-            'message' => $message,
-            'status'  => $statusCode,
-        ], $statusCode);
+            'message' => $errors,
+            'status' => $statusCode,
+        ], $statusCode ?? 400);
     }
 
-    protected function notAuthorized(string $message): JsonResponse
-    {
-        return $this->error($message, 403);
+    // A list of errors
+    $status = $statusCode ?? ($errors[0]['status'] ?? 500);
+
+    // Guard against invalid HTTP status codes
+    if ($status < 100 || $status > 599) {
+        $status = 500;
     }
+
+    return response()->json([
+        'errors' => $errors,
+    ], $status);
+}
+
+/**
+ * 403 Forbidden.
+ * Uses the standard error format.
+ */
+protected function notAuthorized(string $message): JsonResponse
+{
+    return $this->error([
+        [
+            'status' => 403,
+            'message' => $message,
+            'source' => '',
+        ],
+    ]);
+}
+
 }
