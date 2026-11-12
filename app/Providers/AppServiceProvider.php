@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use App\Models\Coffee;
+use App\Policies\V1\CoffeePolicy;
+use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+    // Coffee models are protected by CoffeePolicy
+         Gate::policy(Coffee::class, CoffeePolicy::class);
     }
 }

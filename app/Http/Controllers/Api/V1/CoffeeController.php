@@ -48,11 +48,27 @@ class CoffeeController extends APIController
     }
 
 
-    public function update(UpdateCoffeeRequest $request, Coffee $coffee)
-    {
+    /**
+ * PATCH /api/v1/coffee/{coffee}
+ *
+ * Updates only the fields sent,
+ * but only if the policy allows it.
+ */
+    public function update(
+         UpdateCoffeeRequest $request,
+            Coffee $coffee
+    ) {
+    // Ask CoffeePolicy: update()
+    if ($this->isAble('update', $coffee)) {
+
         $coffee->update($request->mappedAttributes());
 
         return new CoffeeResource($coffee);
     }
+
+    return $this->notAuthorized(
+        'You are not authorized to update that resource.'
+    );
+}
 
 }
