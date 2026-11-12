@@ -7,6 +7,7 @@ use App\Http\Resources\V1\CoffeeResource;
 use App\Http\Filters\V1\CoffeeFilter;
 use App\Http\Requests\Api\V1\StoreCoffeeRequest;
 use App\Http\Requests\Api\V1\ReplaceCoffeeRequest;
+use App\Http\Requests\Api\V1\UpdateCoffeeRequest;
 
 class CoffeeController extends APIController
 {
@@ -45,4 +46,13 @@ class CoffeeController extends APIController
 
         return new CoffeeResource($coffee);
     }
+
+
+    public function update(UpdateCoffeeRequest $request, Coffee $coffee)
+    {
+        $coffee->update($request->mappedAttributes());
+
+        return new CoffeeResource($coffee);
+    }
+
 }

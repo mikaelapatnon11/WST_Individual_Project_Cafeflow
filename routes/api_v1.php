@@ -42,7 +42,10 @@ Route::middleware('auth:api')->group(function () {
     CoffeeController::class,
     'replace'
     ]);
-    
 
+    Route::patch('coffee/{coffee}', [
+    CoffeeController::class,
+    'update'
+    ]);
     
 });
